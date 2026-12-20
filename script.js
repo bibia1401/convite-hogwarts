@@ -6,39 +6,88 @@ const alternativa = document.getElementById("alternativa");
 const selo = document.getElementById("selo");
 const pergaminho = document.getElementById("pergaminho");
 
+const arquivos = [
+    "01_Hogwarts.mp4.MP4",
+    "02_Lumos.mp4.MOV",
+    "03_Envelope.mp4.MOV",
+    "04_Abertura.mp4.MOV"
+];
+
 let etapa = 0;
 let reconhecimento;
+let temporizador;
 
-function reproduzir(arquivo, numero) {
+video.playsInline = true;
+video.preload = "auto";
+
+const preCarregados = arquivos.map(arquivo => {
+    const v = document.createElement("video");
+    v.preload = "auto";
+    v.src = "assets/" + arquivo;
+    return v;
+});
+
+function mostrarConvite() {
+    clearTimeout(temporizador);
+    etapa = 5;
+    video.pause();
+    video.hidden = true;
+    iniciar.hidden = true;
+    lumos.hidden = true;
+    alternativa.hidden = true;
+    selo.hidden = true;
+    pergaminho.hidden = false;
+    pergaminho.style.display = "block";
+}
+
+function reproduzir(numero) {
+    clearTimeout(temporizador);
     etapa = numero;
-    video.src = "assets/" + arquivo;
+
+    video.hidden = false;
+    video.style.display = "block";
+    video.src = "assets/" + arquivos[numero - 1];
+
+    video.load();
+
     video.play().catch(() => {
-        alert("Não foi possível reproduzir o vídeo.");
+        if (etapa !== numero) return;
+
+        if (numero === 4) {
+            mostrarConvite();
+        } else {
+            video.controls = true;
+        }
     });
+
+    if (numero === 4) {
+        temporizador = setTimeout(() => {
+            if (etapa === 4) mostrarConvite();
+        }, 8000);
+    }
 }
 
 iniciar.onclick = () => {
     iniciar.hidden = true;
-    reproduzir("01_Hogwarts.mp4.MP4", 1);
+    reproduzir(1);
 };
 
 video.onended = () => {
     if (etapa === 1) {
         lumos.hidden = false;
         alternativa.hidden = false;
-    }
-
-    else if (etapa === 2) {
-        reproduzir("03_Envelope.mp4.MOV", 3);
-    }
-
-    else if (etapa === 3) {
+    } else if (etapa === 2) {
+        reproduzir(3);
+    } else if (etapa === 3) {
         selo.hidden = false;
+    } else if (etapa === 4) {
+        mostrarConvite();
     }
+};
 
-    else if (etapa === 4) {
-        video.hidden = true;
-        pergaminho.hidden = false;
+video.onerror = () => {
+    if (etapa === 4) {
+        mostrarConvite();
     }
 };
 
@@ -52,7 +101,7 @@ function realizarFeitico() {
         reconhecimento.abort();
     }
 
-    reproduzir("02_Lumos.mp4.MOV", 2);
+    reproduzir(2);
 }
 
 alternativa.onclick = realizarFeitico;
@@ -76,7 +125,7 @@ lumos.onclick = () => {
         lumos.textContent = "Ouvindo... Diga LUMOS!";
     };
 
-    reconhecimento.onresult = (evento) => {
+    reconhecimento.onresult = evento => {
         const palavra = evento.results[0][0]
             .transcript.toLowerCase();
 
@@ -104,7 +153,7 @@ lumos.onclick = () => {
 
 selo.onclick = () => {
     selo.hidden = true;
-    reproduzir("04_Abertura.mp4.MOV", 4);
+    reproduzir(4);
 };
 
 document.getElementById("localizacao").onclick = () => {
