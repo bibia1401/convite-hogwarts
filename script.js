@@ -19,7 +19,7 @@ function reproduzir(arquivo, numero) {
 
 iniciar.onclick = () => {
     iniciar.hidden = true;
-    reproduzir("01_Hogwarts.mp4", 1);
+    reproduzir("01_Hogwarts.mp4.MP4", 1);
 };
 
 video.onended = () => {
@@ -29,7 +29,7 @@ video.onended = () => {
     }
 
     else if (etapa === 2) {
-        reproduzir("03_Envelope.mp4", 3);
+        reproduzir("03_Envelope.mp4.MOV", 3);
     }
 
     else if (etapa === 3) {
@@ -52,7 +52,7 @@ function realizarFeitico() {
         reconhecimento.abort();
     }
 
-    reproduzir("02_Lumos.mp4", 2);
+    reproduzir("02_Lumos.mp4.MOV", 2);
 }
 
 alternativa.onclick = realizarFeitico;
@@ -63,7 +63,7 @@ lumos.onclick = () => {
         window.webkitSpeechRecognition;
 
     if (!SpeechRecognition) {
-        alert("Use a opção de realizar o feitiço por toque.");
+        alert("Realize o feitiço por toque.");
         return;
     }
 
@@ -104,7 +104,7 @@ lumos.onclick = () => {
 
 selo.onclick = () => {
     selo.hidden = true;
-    reproduzir("04_Abertura.mp4", 4);
+    reproduzir("04_Abertura.mp4.MOV", 4);
 };
 
 document.getElementById("localizacao").onclick = () => {
