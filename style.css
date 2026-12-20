@@ -1,0 +1,114 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #000;
+    color: #F5DEAA;
+    font-family: Georgia, serif;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100dvh;
+}
+
+#convite {
+    position: relative;
+    width: min(100vw, 56.25dvh);
+    aspect-ratio: 9 / 16;
+    overflow: hidden;
+    background: #000;
+}
+
+video, #pergaminho, #pergaminho img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+#pergaminho {
+    position: absolute;
+    inset: 0;
+}
+
+button {
+    position: absolute;
+    z-index: 10;
+    cursor: pointer;
+    font-family: Georgia, serif;
+    color: #F5DEAA;
+    background: #450B0B;
+    border: 1px solid #D4AF37;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 16px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+#iniciar {
+    top: 50%;
+    left: 50%;
+    width: 80%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 25px #D4AF37;
+}
+
+#lumos {
+    bottom: 12%;
+    left: 10%;
+    width: 80%;
+    animation: brilho 2s infinite;
+}
+
+#alternativa {
+    bottom: 4%;
+    left: 15%;
+    width: 70%;
+    font-size: 12px;
+}
+
+#selo {
+    top: 48%;
+    left: 35%;
+    width: 30%;
+    height: 20%;
+    background: transparent;
+    border: none;
+}
+
+#localizacao, #presenca, #presentes {
+    top: 74%;
+    width: 25%;
+    height: 10%;
+    background: transparent;
+    border: none;
+    color: transparent;
+}
+
+#localizacao {
+    left: 12%;
+}
+
+#presenca {
+    left: 37.5%;
+}
+
+#presentes {
+    left: 63%;
+}
+
+@keyframes brilho {
+    0%, 100% {
+        box-shadow: 0 0 8px #D4AF37;
+    }
+    50% {
+        box-shadow: 0 0 25px #FFD77A;
+    }
+}
