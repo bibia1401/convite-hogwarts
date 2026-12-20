@@ -2,45 +2,436 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Uma carta de Hogwarts</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uma carta de Hogwarts</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: #000;
+    color: #F5DEAA;
+    font-family: Georgia, serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+#convite {
+    position: relative;
+    width: min(100vw, 56.25dvh);
+    aspect-ratio: 9 / 16;
+    overflow: hidden;
+    background: #100d09;
+}
+
+video, canvas, #pergaminho {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+canvas {
+    z-index: 1;
+}
+
+video {
+    z-index: 2;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+#pergaminho {
+    z-index: 5;
+}
+
+#pergaminho img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+}
+
+button {
+    position: absolute;
+    z-index: 10;
+    cursor: pointer;
+    background: #450B0B;
+    color: #F5DEAA;
+    border: 1px solid #D4AF37;
+    border-radius: 8px;
+    padding: 12px;
+    font: 16px Georgia, serif;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+#iniciar {
+    top: 50%;
+    left: 10%;
+    width: 80%;
+}
+
+#lumos {
+    bottom: 12%;
+    left: 10%;
+    width: 80%;
+    animation: brilho 2s infinite;
+}
+
+#alternativa {
+    bottom: 4%;
+    left: 15%;
+    width: 70%;
+    font-size: 12px;
+}
+
+#selo {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    border: none;
+}
+
+#selo span {
+    position: absolute;
+    bottom: 4%;
+    left: 10%;
+    width: 80%;
+    padding: 10px;
+    background: #450B0B;
+    border: 1px solid #D4AF37;
+    border-radius: 8px;
+}
+
+#pular {
+    bottom: 4%;
+    left: 20%;
+    width: 60%;
+}
+
+#localizacao, #presenca, #presentes {
+    top: 73%;
+    width: 25%;
+    height: 10%;
+    background: transparent;
+    border: none;
+    color: transparent;
+}
+
+#localizacao { left: 12%; }
+#presenca { left: 38%; }
+#presentes { left: 64%; }
+
+@keyframes brilho {
+    0%, 100% {
+        box-shadow: 0 0 8px #D4AF37;
+    }
+    50% {
+        box-shadow: 0 0 25px #FFD77A;
+    }
+}
+</style>
 </head>
+
 <body>
 
-    <main id="convite">
+<main id="convite">
 
-        <video id="cena" playsinline preload="auto"></video>
+<canvas id="quadro" width="1080" height="1920"></canvas>
 
-        <button id="iniciar">
-            Iniciar experiência mágica
-        </button>
+<video id="cena"
+       playsinline
+       webkit-playsinline
+       preload="auto">
+</video>
 
-        <button id="lumos" hidden>
-            🪄 Dizer Lumos
-        </button>
+<button id="iniciar">
+    Iniciar experiência mágica
+</button>
 
-        <button id="alternativa" hidden>
-            Realizar feitiço por toque
-        </button>
+<button id="lumos" hidden>
+    🪄 Dizer Lumos
+</button>
 
-        <button id="selo" hidden
-            aria-label="Abrir carta">
-        </button>
+<button id="alternativa" hidden>
+    Realizar feitiço por toque
+</button>
 
-        <div id="pergaminho" hidden>
-            <img src="assets/05_Convite.PNG"
-                 alt="Convite de Hogwarts">
+<button id="selo" hidden
+        aria-label="Abrir carta">
+    <span>Toque para abrir a carta</span>
+</button>
 
-            <button id="localizacao">Localização</button>
-            <button id="presenca">Confirmar presença</button>
-            <button id="presentes">Presentes</button>
-        </div>
+<button id="pular" hidden>
+    Revelar convite
+</button>
 
-    </main>
+<div id="pergaminho" hidden>
+    <img src="assets/05_Convite.PNG"
+         alt="Convite da Clara">
 
-<script src="script.js?v=3"></script>
+    <button id="localizacao">
+        Localização
+    </button>
 
+    <button id="presenca">
+        Confirmar presença
+    </button>
+
+    <button id="presentes">
+        Presentes
+    </button>
+</div>
+
+</main>
+
+<script>
+
+const video = document.getElementById("cena");
+const quadro = document.getElementById("quadro");
+const contexto = quadro.getContext("2d");
+
+const iniciar = document.getElementById("iniciar");
+const lumos = document.getElementById("lumos");
+const alternativa = document.getElementById("alternativa");
+const selo = document.getElementById("selo");
+const pergaminho = document.getElementById("pergaminho");
+const pular = document.getElementById("pular");
+
+const arquivos = [
+    "01_Hogwarts.mp4.MP4",
+    "02_Lumos.mp4.MOV",
+    "03_Envelope.mp4.MOV",
+    "04_Abertura.mp4.MOV"
+];
+
+let etapa = 0;
+let controle = 0;
+let temporizador;
+let aviso;
+let reconhecimento;
+
+function guardarImagem() {
+    if (video.readyState >= 2 && !video.ended) {
+        try {
+            contexto.drawImage(
+                video, 0, 0,
+                quadro.width, quadro.height
+            );
+        } catch (erro) {}
+    }
+}
+
+function mostrarConvite() {
+    controle++;
+    clearTimeout(temporizador);
+    clearTimeout(aviso);
+
+    etapa = 5;
+
+    video.pause();
+    video.style.opacity = "0";
+
+    iniciar.hidden = true;
+    lumos.hidden = true;
+    alternativa.hidden = true;
+    selo.hidden = true;
+    pular.hidden = true;
+
+    pergaminho.hidden = false;
+}
+
+function finalizarCena(numero, id) {
+    if (controle !== id) return;
+
+    controle++;
+    clearTimeout(temporizador);
+    clearTimeout(aviso);
+
+    guardarImagem();
+    video.pause();
+    video.style.opacity = "0";
+    pular.hidden = true;
+
+    if (numero === 1) {
+        lumos.hidden = false;
+        alternativa.hidden = false;
+    }
+
+    if (numero === 2) {
+        reproduzir(3);
+    }
+
+    if (numero === 3) {
+        selo.hidden = false;
+    }
+
+    if (numero === 4) {
+        mostrarConvite();
+    }
+}
+
+function reproduzir(numero) {
+    clearTimeout(temporizador);
+    clearTimeout(aviso);
+
+    const id = ++controle;
+    etapa = numero;
+
+    video.pause();
+    video.style.opacity = "0";
+    video.muted = false;
+
+    video.onplaying = () => {
+        if (controle !== id) return;
+
+        const revelar = () => {
+            if (controle !== id) return;
+            guardarImagem();
+            video.style.opacity = "1";
+        };
+
+        if (video.requestVideoFrameCallback) {
+            video.requestVideoFrameCallback(revelar);
+            setTimeout(revelar, 500);
+        } else {
+            revelar();
+        }
+    };
+
+    video.ontimeupdate = () => {
+        if (controle === id) guardarImagem();
+    };
+
+    video.onended = () => finalizarCena(numero, id);
+    video.onerror = () => finalizarCena(numero, id);
+
+    video.src = "assets/" + arquivos[numero - 1];
+    video.load();
+
+    const limites = [25000, 12000, 20000, 8000];
+
+    temporizador = setTimeout(() => {
+        finalizarCena(numero, id);
+    }, limites[numero - 1]);
+
+    if (numero === 4) {
+        aviso = setTimeout(() => {
+            if (controle === id) pular.hidden = false;
+        }, 3000);
+    }
+
+    video.play().catch(() => {
+        if (controle !== id) return;
+
+        video.muted = true;
+
+        video.play().catch(() => {
+            finalizarCena(numero, id);
+        });
+    });
+}
+
+iniciar.onclick = () => {
+    iniciar.hidden = true;
+    reproduzir(1);
+};
+
+function realizarFeitico() {
+    if (etapa !== 1) return;
+
+    lumos.hidden = true;
+    alternativa.hidden = true;
+
+    if (reconhecimento) {
+        reconhecimento.abort();
+    }
+
+    reproduzir(2);
+}
+
+alternativa.onclick = realizarFeitico;
+
+lumos.onclick = () => {
+
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        alert("Use o feitiço por toque.");
+        return;
+    }
+
+    reconhecimento = new SpeechRecognition();
+    reconhecimento.lang = "pt-BR";
+    reconhecimento.continuous = false;
+    reconhecimento.interimResults = false;
+
+    reconhecimento.onstart = () => {
+        lumos.textContent = "Ouvindo... Diga LUMOS!";
+    };
+
+    reconhecimento.onresult = evento => {
+        const palavra = evento.results[0][0]
+            .transcript.toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "");
+
+        if (palavra.includes("lumos")) {
+            realizarFeitico();
+        } else {
+            alert("Tente novamente. Diga Lumos!");
+        }
+    };
+
+    reconhecimento.onerror = () => {
+        lumos.textContent = "Tentar novamente";
+    };
+
+    reconhecimento.onend = () => {
+        lumos.textContent = "Dizer Lumos";
+    };
+
+    try {
+        reconhecimento.start();
+    } catch {
+        lumos.textContent = "Tentar novamente";
+    }
+};
+
+selo.onclick = () => {
+    selo.hidden = true;
+    reproduzir(4);
+};
+
+pular.onclick = mostrarConvite;
+
+document.getElementById("localizacao").onclick = () => {
+    alert("Localização da festa em breve!");
+};
+
+document.getElementById("presenca").onclick = () => {
+    alert("Confirmação de presença em breve!");
+};
+
+document.getElementById("presentes").onclick = () => {
+    alert("Sugestões de presentes em breve!");
+};
+
+</script>
 </body>
 </html>
